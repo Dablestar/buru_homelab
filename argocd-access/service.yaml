@@ -1,0 +1,16 @@
+# 내부 네트워크에서 https://<CP IP>:8443 으로 ArgoCD 화면에 접속
+# k3s ServiceLB가 노드의 8443 포트로 연결함. 공유기에서 포트포워딩하지 말 것
+apiVersion: v1
+kind: Service
+metadata:
+  name: argocd-server-lan
+  namespace: argocd
+spec:
+  type: LoadBalancer
+  selector:
+    app.kubernetes.io/name: argocd-server
+  ports:
+    - name: https
+      port: 8443
+      targetPort: 8080
+      protocol: TCP
