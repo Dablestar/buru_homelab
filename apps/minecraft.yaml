@@ -1,0 +1,19 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: minecraft
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/Dablestar/buru_homelab.git
+    targetRevision: main
+    path: minecraft
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: minecraft
+  syncPolicy:
+    automated:
+      # 월드 데이터 보호: Git에서 지워도 클러스터에서는 자동 삭제하지 않음
+      prune: false
+      selfHeal: true

@@ -1,0 +1,88 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: minecraft
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: minecraft
+  namespace: minecraft
+spec:
+  serviceName: minecraft
+  replicas: 1
+  selector:
+    matchLabels:
+      app: minecraft
+  template:
+    metadata:
+      labels:
+        app: minecraft
+    spec:
+      # CP는 저사양이라 이 PC(WSL)에서만 실행
+      nodeSelector:
+        kubernetes.io/hostname: buruserver
+      # 노드 간 파드 통신(CoreDNS 포함)이 막혀 있어 호스트 네트워크와 호스트 DNS를 사용
+      hostNetwork: true
+      dnsPolicy: Default
+      # 종료할 때 월드를 저장할 시간
+      terminationGracePeriodSeconds: 120
+      containers:
+        - name: minecraft
+          image: itzg/minecraft-server:java25
+          env:
+            # https://aka.ms/MinecraftEULA 동의함 (2026-12-31)
+            - name: EULA
+              value: "TRUE"
+            - name: TYPE
+              value: PAPER
+            # 처음 실행한 뒤 실제 버전 번호로 고정하는 것을 권장
+            - name: VERSION
+              value: LATEST
+            - name: MEMORY
+              value: 4G
+            - name: MAX_PLAYERS
+              value: "10"
+            - name: TZ
+              value: Asia/Seoul
+          ports:
+            - name: minecraft
+              containerPort: 25565
+              protocol: TCP
+          resources:
+            requests:
+              cpu: "1"
+              memory: 5Gi
+            limits:
+              memory: 6Gi
+          startupProbe:
+            exec:
+              command: ["mc-health"]
+            periodSeconds: 10
+            timeoutSeconds: 5
+            failureThreshold: 60
+          readinessProbe:
+            exec:
+              command: ["mc-health"]
+            periodSeconds: 20
+            timeoutSeconds: 5
+          livenessProbe:
+            exec:
+              command: ["mc-health"]
+            periodSeconds: 30
+            timeoutSeconds: 5
+            failureThreshold: 6
+          volumeMounts:
+            - name: data
+              mountPath: /data
+  volumeClaimTemplates:
+    - apiVersion: v1
+      kind: PersistentVolumeClaim
+      metadata:
+        name: data
+      spec:
+        accessModes: ["ReadWriteOnce"]
+        storageClassName: local-path
+        resources:
+          requests:
+            storage: 20Gi
