@@ -36,9 +36,14 @@ spec:
               value: "TRUE"
             - name: TYPE
               value: PAPER
-            # 처음 실행한 뒤 실제 버전 번호로 고정하는 것을 권장
+            # 업그레이드할 때만 직접 변경 (먼저 월드 백업)
             - name: VERSION
-              value: LATEST
+              value: "26.3"
+            # hostNetwork라 RCON 포트가 내부 네트워크에 노출되므로 끔. 명령은 mc-send-to-console 사용
+            - name: ENABLE_RCON
+              value: "FALSE"
+            - name: CREATE_CONSOLE_IN_PIPE
+              value: "TRUE"
             - name: MEMORY
               value: 4G
             - name: MAX_PLAYERS
